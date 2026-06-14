@@ -120,12 +120,69 @@ gantt
 
 ---
 
+## Tabela RACI — Responsabilidades por Etapa
+
+RACI: **R** = Responsável (executa) | **A** = Aprovador (responde) | **C** = Consultado | **I** = Informado
+
+| Etapa | Trabalhador | Empregador | Caixa CEF | Gov.br / SERPRO | eSocial / MTE | Banco Destino |
+|-------|:-----------:|:----------:|:---------:|:---------------:|:-------------:|:-------------:|
+| E1 — Comunicação da demissão | I | **R/A** | — | — | I | — |
+| E2 — Assinatura do TRCT e depósito da multa | **R** (assina) | **R/A** (deposita) | I | — | **R** (registra S-2299) | — |
+| E3 — Habilitação do saque pela Caixa | I | — | **R/A** | — | C | — |
+| E4 — Acesso ao canal (App/Agência) | **R** | — | **A** | C | — | — |
+| E5 — Autenticação de identidade | **R** (biometria) | — | I | **R/A** (valida) | — | — |
+| E6 — Solicitação do saque | **R** | — | **R/A** (processa) | C | — | I |
+| E7 — Processamento e crédito | I | — | **R/A** (batch/STR) | — | — | **R** (credita) |
+
+---
+
+## Descrição Completa das Interações por Etapa
+
+### E1 — Comunicação da Demissão
+- **Trabalhador → Empregador:** recebe comunicação verbal/escrita da demissão
+- **Empregador → eSocial (MTE):** registra o evento S-2299 (Desligamento) em tempo real
+
+### E2 — Assinatura do TRCT e Depósito da Multa
+- **Empregador → Trabalhador:** entrega TRCT para assinatura; paga verbas rescisórias
+- **Trabalhador → Empregador:** assina TRCT em 2 vias
+- **Empregador → Sistema Caixa (via GRRF/Conectividade Social):** deposita multa de 40%
+- **eSocial → Caixa (automático):** envia notificação do S-2299 (D+0 a D+1)
+
+### E3 — Habilitação do Saque pela Caixa
+- **eSocial → Sistema FGTS (Caixa):** transmite CD (Comunicação de Dispensa)
+- **Sistema FGTS → Sistema FGTS:** valida depósito da multa; atualiza status para "disponível"
+- **Sistema FGTS → App FGTS:** dispara push notification condicional ao trabalhador
+
+### E4 — Acesso ao Canal de Saque
+- **Trabalhador → App FGTS:** abre o aplicativo e visualiza saldo disponível
+- **App FGTS → Sistema Caixa:** consulta status de elegibilidade para saque
+
+### E5 — Autenticação de Identidade
+- **Trabalhador → App FGTS:** inicia fluxo de login/saque
+- **App FGTS → Gov.br (API):** redireciona para autenticação Gov.br
+- **Gov.br → SERPRO:** solicita validação biométrica facial
+- **SERPRO → Gov.br:** retorna resultado da biometria
+- **Gov.br → App FGTS (API):** retorna nível de autenticação (Bronze/Prata/Ouro)
+- **App FGTS → Trabalhador:** libera ou bloqueia saque conforme nível
+
+### E6 — Solicitação do Saque
+- **Trabalhador → App FGTS:** seleciona motivo "Demissão sem Justa Causa" e informa conta bancária
+- **App FGTS → Sistema FGTS (Caixa):** envia solicitação de saque com dados bancários
+- **Sistema FGTS → Trabalhador (App):** confirma solicitação com número de protocolo
+
+### E7 — Processamento e Crédito
+- **Sistema FGTS (Caixa) → Fila de batch:** enfileira solicitação para processamento noturno
+- **Caixa (batch ~22h BRT) → STR (Banco Central):** emite ordem de transferência
+- **STR → Banco Destino do Trabalhador:** liquida a transferência
+- **Banco Destino → Trabalhador:** credita o valor na conta; emite comprovante
+- **App FGTS → Trabalhador:** envia push de confirmação e disponibiliza comprovante PDF
+
+---
+
 ## Legenda
 
 | Símbolo | Significado |
 |---------|-------------|
-| ❌ FP-N | Fail Point numerado (ponto de falha identificado no blueprint) |
-| ⏱ | Prazo legal ou operacional crítico |
-| [dinheiro] | Resultado final esperado pelo trabalhador |
-| [engrenagem] | Processos de back-stage (invisiveis ao cliente) |
-| Linha tracejada (-..->) | Integração entre sistemas (chamadas de API / automação) |
+| FP-N | Fail Point numerado (ponto de falha identificado no blueprint) |
+| R/A/C/I | Papéis RACI: Responsável / Aprovador / Consultado / Informado |
+| Linha tracejada (-..->) | Integracao entre sistemas (chamadas de API / automacao) |
