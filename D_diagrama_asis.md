@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart TD
-    subgraph CLIENTE["🧑 TRABALHADOR (acima da linha de interação)"]
+    subgraph CLIENTE["TRABALHADOR (acima da linha de interacao)"]
         A([Demitido sem\njusta causa]) --> B[Recebe TRCT\nassinado]
         B --> C{Aguarda liberação\ndo saldo FGTS}
         C --> D{Escolhe canal}
@@ -26,10 +26,10 @@ flowchart TD
         G1 --> H[Aguarda batch\nnoturno ~22h BRT]
         G2 --> H
         G3 --> H
-        H --> I([💰 Crédito na\nconta bancária])
+        H --> I([Credito na\nconta bancaria])
     end
 
-    subgraph BACKSTAGE["⚙️ BACK-STAGE (abaixo da linha de visibilidade)"]
+    subgraph BACKSTAGE["BACK-STAGE (abaixo da linha de visibilidade)"]
         BS1[Empregador registra\nS-2299 no eSocial] --> BS2{Empresa\nmigrada?}
         BS2 -->|eSocial| BS3[Liberação em\n1–3 dias úteis]
         BS2 -->|SEFIP legado| BS4[Liberação em\n5–10 dias úteis]
@@ -43,7 +43,7 @@ flowchart TD
         BATCH[Batch noturno Caixa:\nprocessa créditos\nSTR → banco destino] --> H
     end
 
-    subgraph FAILPOINTS["⚠️ FAIL POINTS ADICIONAIS"]
+    subgraph FAILPOINTS["FAIL POINTS ADICIONAIS"]
         FP7[❌ FP-7: TRCT com erros\nimpede liberação\nAutomática] --> B
         FP9[❌ FP-9: Sem comunicação\nproativa ao trabalhador\nsem App ativo] --> C
         FP4[❌ FP-4: Fila 30–60 min\nna agência] --> E2
@@ -126,6 +126,6 @@ gantt
 |---------|-------------|
 | ❌ FP-N | Fail Point numerado (ponto de falha identificado no blueprint) |
 | ⏱ | Prazo legal ou operacional crítico |
-| 💰 | Resultado final esperado pelo trabalhador |
-| ⚙️ | Processos de back-stage (invisíveis ao cliente) |
+| [dinheiro] | Resultado final esperado pelo trabalhador |
+| [engrenagem] | Processos de back-stage (invisiveis ao cliente) |
 | Linha tracejada (-..->) | Integração entre sistemas (chamadas de API / automação) |
